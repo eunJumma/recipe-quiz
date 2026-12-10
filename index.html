@@ -2187,7 +2187,18 @@ function fcShownList(term){
       else if(fcCat!=='전체' && r.cat!==fcCat) return false;
       return matchRecipe(r, term);
     })
-    .sort((a,b)=>a.r.name.localeCompare(b.r.name,'ko')); // 가나다순
+    .sort((a,b)=>(fcGroup(a.r)-fcGroup(b.r))
+      || fcSortName(a.r.name).localeCompare(fcSortName(b.r.name),'ko')
+      || a.r.name.localeCompare(b.r.name,'ko'));   // 같은 메뉴면 HOT → ICE
+}
+// 가나다순 정렬할 때 이름 앞의 HOT/ICE와 띄어쓰기는 빼고 비교 (HOT 아메리카노·ICE 아메리카노가 'ㅇ'에 함께)
+function fcSortName(n){ return n.replace(/^(HOT|ICE)\s+/,'').replace(/\s+/g,''); }  // 띄어쓰기도 무시
+// 목록 순서: 음료(가나다순) → 꿀팁옵션 → 디저트(가나다순) → 베이스(가나다순)
+function fcGroup(r){
+  if(r.cat==='꿀팁옵션') return 1;
+  if(r.cat==='디저트') return 2;
+  if(r.cat==='베이스') return 3;
+  return 0;
 }
 // 상세 화면의 ◀ 이전 / 다음 ▶ 줄
 function fcNavBar(prev, next, pos, total){
