@@ -2689,11 +2689,6 @@ const CONCEPT_QUIZ = [
     wrongs: ["5ea", "6ea", "8ea"],
   },
   {
-    q: "플레인퐁크러쉬·바나나퐁크러쉬·딸기퐁크러쉬의 컵 밑선 죠리퐁 양은?",
-    answer: "7g",
-    wrongs: ["20g", "10g", "5g"],
-  },
-  {
     q: "초코허니퐁크러쉬의 토핑은?",
     answer: "허니퍼프시리얼 가득",
     wrongs: ["죠리퐁 가득", "초코드리즐", "쿠키분태"],
@@ -2846,7 +2841,8 @@ function quizIng(x){
   const y = normIng(x);
   return [y[0], String(y[1]||'')
     .replace(/가득\s*\([^)]*\)$/, '가득')
-    .replace(/(\d(?:\.\d+)?부선?)\s*\([^)]*\)/g, '$1')];
+    .replace(/(\d(?:\.\d+)?부선?)\s*\([^)]*\)/g, '$1')
+    .replace(/^컵\s*밑선\s*\([\d.]+\s*g\)$/, '컵 밑선')];   // 죠리퐁 "컵 밑선 (7g)" → "컵 밑선"
 }
 function startQuiz(){
   quiz = []; qIdx = 0; bIdx = 0; qScore = 0; totalBlanks = 0;
