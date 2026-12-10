@@ -2193,12 +2193,15 @@ function fcShownList(term){
 }
 // 가나다순 정렬할 때 이름 앞의 HOT/ICE와 띄어쓰기는 빼고 비교 (HOT 아메리카노·ICE 아메리카노가 'ㅇ'에 함께)
 function fcSortName(n){ return n.replace(/^(HOT|ICE)\s+/,'').replace(/\s+/g,''); }  // 띄어쓰기도 무시
-// 목록 순서: 음료(가나다순) → 꿀팁옵션 → 디저트(가나다순) → 베이스(가나다순)
+// 목록 순서: 음료(카테고리 버튼 순서대로, 각 카테고리 안은 가나다순) → 꿀팁옵션 → 디저트 → 베이스
+const FC_ORDER = ['커피','Non 커피 라떼','에이드','스무디&프라페','주스','Tea','흑당','콜드브루'];
 function fcGroup(r){
-  if(r.cat==='꿀팁옵션') return 1;
-  if(r.cat==='디저트') return 2;
-  if(r.cat==='베이스') return 3;
-  return 0;
+  const k = FC_ORDER.indexOf(r.cat);
+  if(k >= 0) return k;
+  if(r.cat==='꿀팁옵션') return 100;
+  if(r.cat==='디저트') return 101;
+  if(r.cat==='베이스') return 102;
+  return 50;   // 새로 만든 다른 카테고리 음료는 음료 맨 뒤
 }
 // 상세 화면의 ◀ 이전 / 다음 ▶ 줄
 function fcNavBar(prev, next, pos, total){
