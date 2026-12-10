@@ -1931,11 +1931,16 @@ function renderCatRows(){
   fcSyncBackBtn();
 }
 // 메뉴 상세 화면일 때 '◀ 목록으로' 버튼을 카테고리 버튼 줄 맨 끝(오른쪽)에 붙임
-// 레시피 재료 한 줄 그리기 — 꿀팁옵션은 메뉴명을 줄마다 다른 색 + 굵게
+// 레시피 재료 한 줄 그리기 — 꿀팁옵션은 메뉴명을 음료마다 다른 색 + 굵게
 const TIP_COLORS = ['#B0592E','#2E9E3E','#1E88E5','#E91E63','#C08A00','#8E44AD','#00897B','#F4511E'];
 function ingLi(r, x, k){
   if(r.cat === '꿀팁옵션'){
-    const col = TIP_COLORS[k % TIP_COLORS.length];
+    // 같은 음료(HOT/ICE만 다른 것)는 같은 색: 이름에서 (HOT)/(ICE)를 빼고 처음 나온 순서대로 색 지정
+    const key = n => (n || '').replace(/\s*\((HOT|ICE)\)\s*/g, '').trim();
+    const keys = [...new Set(r.ing.map(y => key(y[0])))];
+    const NAME_COLORS = {'아메리카노':'#B0592E','녹차':'#2E9E3E','딸기':'#E91E63','곡물':'#C08A00'};
+    const hit = Object.keys(NAME_COLORS).find(w => key(x[0]).includes(w));
+    const col = hit ? NAME_COLORS[hit] : TIP_COLORS[keys.indexOf(key(x[0])) % TIP_COLORS.length];
     return `<li><b style="color:${col};font-weight:800">${esc(x[0])}</b> ${esc(x[1]||'')}</li>`;
   }
   return `<li>${esc((x[0]+' '+x[1]).trim())}</li>`;
