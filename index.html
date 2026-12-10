@@ -2366,7 +2366,7 @@ function fcClearSearch(){
 let quiz = [], qIdx = 0, bIdx = 0, qScore = 0, totalBlanks = 0;
 // 시즌아웃이 아닌 메뉴들만 (퀴즈는 여기서만 출제)
 // 퀴즈에 내지 않는 메뉴 (이름으로 지정)
-const QUIZ_EXCLUDE = ['리유저블컵/텀블러 제조'];
+const QUIZ_EXCLUDE = ['리유저블컵/텀블러 제조', '애플민트 잎 손질'];
 function quizSkip(r){ return !!r.off || QUIZ_EXCLUDE.includes(r.name); }
 function liveRecipes(){ return recipes.filter(r=>!quizSkip(r)); }
 function initQuiz(){
@@ -2765,16 +2765,6 @@ const CONCEPT_QUIZ = [
     q: "휘핑크림 만들 때 1회 가스 주입 시간은?",
     answer: "20초",
     wrongs: ["10초", "30초", "1분"],
-  },
-  {
-    q: "애플민트 잎의 안전보관일은?",
-    answer: "제조 후 2일 (냉장)",
-    wrongs: ["제조 후 3일 (냉장)", "제조 후 5일 (냉장)", "제조 후 24시간 (냉장)"],
-  },
-  {
-    q: "라임모히또에 넣는 애플민트는 어떤 잎?",
-    answer: "꽃봉오리 (4개잎)",
-    wrongs: ["줄기 잎 (2개잎)", "아무 잎이나", "잎 없이 줄기만"],
   },
   {
     q: "꿀팁옵션: 곡물라떼에 쓰는 액상은?",
