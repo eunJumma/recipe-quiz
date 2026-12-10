@@ -1929,6 +1929,22 @@ function renderCatRows(){
   }).join('');
   document.getElementById('listCatRow').innerHTML = mk(listCat, 'setListCat');
   document.getElementById('fcCatRow').innerHTML = mk(fcCat, 'setFcCat');
+  fcSyncBackBtn();
+}
+// 메뉴 상세 화면일 때 '◀ 목록으로' 버튼을 카테고리 버튼 줄 맨 끝(오른쪽)에 붙임
+function fcSyncBackBtn(){
+  const row = document.getElementById('fcCatRow');
+  if(!row) return;
+  const old = document.getElementById('fcBackBtn');
+  if(old) old.remove();
+  if(fcDetail === null) return;
+  const b = document.createElement('button');
+  b.id = 'fcBackBtn';
+  b.className = 'btn btn-line btn-sm';
+  b.style.cssText = 'margin-left:auto;';
+  b.textContent = '◀ 목록으로';
+  b.onclick = fcBackToList;
+  row.appendChild(b);
 }
 function setListCat(c){ listCat = c; listDetail = null; renderCatRows(); renderList(); }
 function setFcCat(c){ fcCat = c; fcDetail = null; renderCatRows(); fcApplyFilter(); }
@@ -2211,6 +2227,7 @@ function fcNavBar(prev, next, pos, total){
   return `<div class="fc-stepbar">${btn(prev,-1)}<span class="fc-pos">${pos} / ${total}</span>${btn(next,1)}</div>`;
 }
 function fcApplyFilter(){
+  fcSyncBackBtn();
   const area = document.getElementById('flashArea');
   if(recipes.length===0){
     area.innerHTML = '<div class="empty">레시피를 먼저 등록해주세요!</div>';
@@ -2229,7 +2246,6 @@ function fcApplyFilter(){
     const next = k >= 0 && k < list.length-1 ? list[k+1] : null;
     const nav = k >= 0 ? fcNavBar(prev, next, k+1, list.length) : '';
     area.innerHTML = `
-    <button class="btn btn-line btn-sm" style="margin-bottom:12px" onclick="fcBackToList()">◀ 목록으로</button>
     ${nav}
     <div class="recipe-card open${r.off ? ' off' : ''}" style="${catStyle(r)}">
       <div class="card-head">
