@@ -1101,7 +1101,7 @@
       <button class="search-clear" id="fcSearchClear" onclick="fcClearSearch()" style="display: none;">✕</button>
     </div>
     <div class="cat-row" id="fcCatRow"><button class="cat-chip on" style="background:linear-gradient(135deg, rgb(118,108,117), #41333F);color:#fff;box-shadow:0 0 12px #41333F80" data-cat="전체" onclick="setFcCat(this.dataset.cat)">전체</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(241,225,217), rgb(225,192,176));color:rgb(109,55,29)" data-cat="커피" onclick="setFcCat(this.dataset.cat)">커피</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(239,218,251), rgb(220,176,246));color:rgb(102,30,144)" data-cat="Non 커피 라떼" onclick="setFcCat(this.dataset.cat)">Non 커피 라떼</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(209,245,239), rgb(158,234,222));color:rgb(0,125,104)" data-cat="에이드" onclick="setFcCat(this.dataset.cat)">에이드</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(255,217,233), rgb(255,175,209));color:rgb(158,28,84)" data-cat="스무디&amp;프라페" onclick="setFcCat(this.dataset.cat)">스무디&amp;프라페</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(255,220,218), rgb(255,181,176));color:rgb(158,37,30)" data-cat="주스" onclick="setFcCat(this.dataset.cat)">주스</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(220,247,220), rgb(181,238,181));color:rgb(38,130,38)" data-cat="Tea" onclick="setFcCat(this.dataset.cat)">Tea</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(249,239,209), rgb(243,221,158));color:rgb(139,102,0)" data-cat="흑당" onclick="setFcCat(this.dataset.cat)">흑당</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(229,221,218), rgb(200,182,176));color:rgb(68,40,30)" data-cat="콜드브루" onclick="setFcCat(this.dataset.cat)">콜드브루</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(217,231,255), rgb(176,205,255));color:rgb(29,76,158)" data-cat="베이스" onclick="setFcCat(this.dataset.cat)">베이스</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(231,235,237), rgb(204,213,217));color:rgb(74,89,97)" data-cat="디저트" onclick="setFcCat(this.dataset.cat)">디저트</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(231,235,237), rgb(204,213,217));color:rgb(74,89,97)" data-cat="꿀팁옵션" onclick="setFcCat(this.dataset.cat)">꿀팁옵션</button><button class="cat-chip" style="background:linear-gradient(135deg, rgb(231,235,237), rgb(204,213,217));color:rgb(74,89,97)" data-cat="🔒 시즌아웃" onclick="setFcCat(this.dataset.cat)">🔒 시즌아웃</button></div>
-    <div id="flashArea"><div style="text-align:right;font-size:12px;color:var(--ink-soft);margin-bottom:8px">87개 메뉴</div>
+    <div id="flashArea">
     <div class="recipe-card" style="--cat:#C08A00;--cat-soft:rgb(246,239,219)">
       <div class="card-head" onclick="fcOpenDetail(37)">
         <h3>곡물 라떼</h3>
@@ -2256,7 +2256,6 @@ function fcApplyFilter(){
     return;
   }
   area.innerHTML =
-    `<div style="text-align:right;font-size:12px;color:var(--ink-soft);margin-bottom:8px">${shown.length}개 메뉴</div>` +
     shown.map(({r,i})=>`
     <div class="recipe-card${r.off ? ' off' : ''}" style="${catStyle(r)}">
       <div class="card-head" onclick="fcOpenDetail(${i})">
