@@ -2276,6 +2276,39 @@ function fcOpenDetail(i){
     if(b && !b.disabled) b.click();
   }, {passive:true});
 })();
+// 화면 맨 위에서 아래로 당기면 새로고침 (홈 화면에 추가한 앱에서도 동작)
+(function(){
+  const tip = document.createElement('div');
+  tip.id = 'pullTip';
+  tip.style.cssText = 'position:fixed;left:50%;top:0;transform:translate(-50%,-60px);z-index:9999;'
+    + 'padding:8px 16px;border-radius:20px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);'
+    + 'font-size:13px;font-weight:700;color:#555;transition:transform .15s;pointer-events:none;';
+  tip.textContent = '↓ 당겨서 새로고침';
+  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(tip));
+  const LIMIT = 90;
+  let sy = null, dist = 0;
+  document.addEventListener('touchstart', e => {
+    sy = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; dist = 0;
+  }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(sy === null) return;
+    dist = e.touches[0].clientY - sy;
+    if(dist <= 0 || window.scrollY > 0){ tip.style.transform = 'translate(-50%,-60px)'; return; }
+    const y = Math.min(dist, LIMIT + 30) * 0.6;
+    tip.textContent = dist >= LIMIT ? '↻ 놓으면 새로고침' : '↓ 당겨서 새로고침';
+    tip.style.transform = `translate(-50%,${y - 20}px)`;
+  }, {passive:true});
+  document.addEventListener('touchend', () => {
+    if(sy !== null && dist >= LIMIT && window.scrollY <= 0){
+      tip.textContent = '새로고침 중…';
+      // 주소 끝에 시각을 붙여 저장된 옛 화면 대신 최신 파일을 받아옴
+      location.replace(location.pathname + '?r=' + Date.now());
+    } else {
+      tip.style.transform = 'translate(-50%,-60px)';
+    }
+    sy = null; dist = 0;
+  }, {passive:true});
+})();
 function fcBackToList(){
   fcDetail = null;
   fcApplyFilter();
