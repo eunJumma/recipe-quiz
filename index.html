@@ -1945,8 +1945,9 @@ function fcSyncBackBtn(){
   b.onclick = fcBackToList;
   row.appendChild(b);
 }
-function setListCat(c){ listCat = c; listDetail = null; renderCatRows(); renderList(); }
-function setFcCat(c){ fcCat = c; fcDetail = null; renderCatRows(); fcApplyFilter(); }
+function setListCat(c){ if(c === listCat && c !== '전체') c = '전체'; listCat = c; listDetail = null; renderCatRows(); renderList(); }
+// 이미 선택된 카테고리를 한 번 더 누르면 꺼지고 '전체'로 돌아감
+function setFcCat(c){ if(c === fcCat && c !== '전체') c = '전체'; fcCat = c; fcDetail = null; renderCatRows(); fcApplyFilter(); }
 
 // 검색 개선: 이름·카테고리·재료명·용량·만드는법 모두 검색, 띄어쓰기 무시, 여러 단어 AND 검색
 function matchRecipe(r, term){
