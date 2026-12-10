@@ -2695,8 +2695,8 @@ const CONCEPT_QUIZ = [
   },
   {
     q: "초코 허니퐁 크러쉬의 토핑은?",
-    answer: "허니퍼프시리얼 가득 (약 20g)",
-    wrongs: ["죠리퐁 가득 (약 20g)", "초코드리즐", "쿠키분태"],
+    answer: "허니퍼프시리얼 가득",
+    wrongs: ["죠리퐁 가득", "초코드리즐", "쿠키분태"],
   },
   {
     q: "딸기 쿠키 프라페의 딸기소스는 언제 넣을까?",
@@ -2841,10 +2841,10 @@ function pickWrongs(answer, pool, sameKind){
   if(out.length < 3) out.push(...pickN(rest, 3 - out.length));
   return out;
 }
-// 퀴즈에서는 "가득 (250ml)"처럼 가득 뒤 괄호에 ml가 있으면 그냥 "가득"으로 표시
+// 퀴즈에서는 "가득 (250ml)", "음료 위 가득 (약 20g)"처럼 가득 뒤 괄호는 빼고 표시
 function quizIng(x){
   const y = normIng(x);
-  return [y[0], String(y[1]||'').replace(/^가득\s*\((약\s*)?[\d.,]+\s*ml\)$/i, '가득')];
+  return [y[0], String(y[1]||'').replace(/가득\s*\([^)]*\)$/, '가득')];
 }
 function startQuiz(){
   quiz = []; qIdx = 0; bIdx = 0; qScore = 0; totalBlanks = 0;
