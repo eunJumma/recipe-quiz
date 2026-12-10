@@ -2555,13 +2555,13 @@ const CONCEPT_QUIZ = [
   },
   {
     q: "아메리카노(HOT)의 온수 양은?",
-    answer: "8부 (425ml)",
-    wrongs: ["9부 (475ml)", "8부 (400ml)", "9부 (375ml)"],
+    answer: "8부",
+    wrongs: ["9부", "7부", "8.5부"],
   },
   {
     q: "아메리카노(ICE)의 정수 양은?",
-    answer: "9부 (275ml)",
-    wrongs: ["8부 (225ml)", "9부 (400ml)", "8.5부 (250ml)"],
+    answer: "9부",
+    wrongs: ["8부", "8.5부", "가득"],
   },
   {
     q: "카페라떼(HOT)의 스팀우유 양은?",
@@ -2841,10 +2841,12 @@ function pickWrongs(answer, pool, sameKind){
   if(out.length < 3) out.push(...pickN(rest, 3 - out.length));
   return out;
 }
-// 퀴즈에서는 "가득 (250ml)", "음료 위 가득 (약 20g)"처럼 가득 뒤 괄호는 빼고 표시
+// 퀴즈에서는 "가득 (250ml)", "9부 (275ml)"처럼 가득·N부 뒤 괄호 계량은 빼고 표시
 function quizIng(x){
   const y = normIng(x);
-  return [y[0], String(y[1]||'').replace(/가득\s*\([^)]*\)$/, '가득')];
+  return [y[0], String(y[1]||'')
+    .replace(/가득\s*\([^)]*\)$/, '가득')
+    .replace(/(\d(?:\.\d+)?부선?)\s*\([^)]*\)/g, '$1')];
 }
 function startQuiz(){
   quiz = []; qIdx = 0; bIdx = 0; qScore = 0; totalBlanks = 0;
