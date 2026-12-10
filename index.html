@@ -253,6 +253,15 @@
   .fc-back .ing-list{width:100%;}
   .fc-back .steps{align-self:stretch;}
   .fc-nav{display:flex; gap:8px; align-items:center; justify-content:center;}
+  .fc-stepbar{display:flex; align-items:center; gap:8px; margin:12px 0;}
+  .fc-step{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:2px;
+    padding:10px 8px; border:1.5px solid rgba(0,0,0,.08); border-radius:14px; background:#fff;
+    font:inherit; font-size:13px; font-weight:700; color:var(--ink); cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .fc-step span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .fc-step:active{transform:scale(.97);}
+  .fc-step:disabled{opacity:.35; cursor:default; font-weight:500;}
+  .fc-pos{font-size:12px; color:var(--ink-soft); white-space:nowrap;}
   .fc-count{font-size:14px; font-weight:700; color:var(--ink-soft); min-width:70px; text-align:center;}
 
   @media (prefers-reduced-motion: reduce){
@@ -2170,6 +2179,24 @@ function initFlash(){
   fcDetail = null;
   fcApplyFilter();
 }
+// 지금 카테고리·검색 조건에 맞는 메뉴 목록 (가나다순)
+function fcShownList(term){
+  return recipes
+    .map((r,i)=>({r,i}))
+    .filter(({r})=>{
+      if(fcCat===OFF_CAT){ if(!r.off) return false; }
+      else if(fcCat!=='전체' && r.cat!==fcCat) return false;
+      return matchRecipe(r, term);
+    })
+    .sort((a,b)=>a.r.name.localeCompare(b.r.name,'ko')); // 가나다순
+}
+// 상세 화면의 ◀ 이전 / 다음 ▶ 줄
+function fcNavBar(prev, next, pos, total){
+  const btn = (item, dir) => item
+    ? `<button class="fc-step" onclick="fcOpenDetail(${item.i})">${dir<0 ? '◀ ' : ''}<span>${esc(item.r.name)}</span>${dir>0 ? ' ▶' : ''}</button>`
+    : `<button class="fc-step" disabled>${dir<0 ? '◀ 처음' : '마지막 ▶'}</button>`;
+  return `<div class="fc-stepbar">${btn(prev,-1)}<span class="fc-pos">${pos} / ${total}</span>${btn(next,1)}</div>`;
+}
 function fcApplyFilter(){
   const area = document.getElementById('flashArea');
   if(recipes.length===0){
@@ -2182,8 +2209,15 @@ function fcApplyFilter(){
   // ── 상세 화면: 선택한 메뉴 하나만 표시 ──
   if(fcDetail !== null && recipes[fcDetail]){
     const r = recipes[fcDetail];
+    let list = fcShownList(term);
+    let k = list.findIndex(x => x.i === fcDetail);
+    if(k < 0){ list = fcShownList(''); k = list.findIndex(x => x.i === fcDetail); }
+    const prev = k > 0 ? list[k-1] : null;
+    const next = k >= 0 && k < list.length-1 ? list[k+1] : null;
+    const nav = k >= 0 ? fcNavBar(prev, next, k+1, list.length) : '';
     area.innerHTML = `
     <button class="btn btn-line btn-sm" style="margin-bottom:12px" onclick="fcBackToList()">◀ 목록으로</button>
+    ${nav}
     <div class="recipe-card open${r.off ? ' off' : ''}" style="${catStyle(r)}">
       <div class="card-head">
         <h3>${esc(r.name)}</h3>
@@ -2196,19 +2230,13 @@ function fcApplyFilter(){
         </ul>
         ${r.steps ? `<div class="steps">${esc(r.steps)}</div>` : ''}
       </div>
-    </div>`;
+    </div>
+    ${nav}`;
     return;
   }
 
   // ── 목록 화면: 메뉴 이름만 표시 ──
-  const shown = recipes
-    .map((r,i)=>({r,i}))
-    .filter(({r})=>{
-      if(fcCat===OFF_CAT){ if(!r.off) return false; }
-      else if(fcCat!=='전체' && r.cat!==fcCat) return false;
-      return matchRecipe(r, term);
-    })
-    .sort((a,b)=>a.r.name.localeCompare(b.r.name,'ko')); // 가나다순
+  const shown = fcShownList(term);
   if(shown.length===0){
     area.innerHTML = term
       ? `<div class="empty">"${esc(term)}" 검색 결과가 없어요 🥤</div>`
@@ -2232,6 +2260,24 @@ function fcOpenDetail(i){
   fcApplyFilter();
   window.scrollTo({top:0, behavior:'smooth'});
 }
+// 상세 화면에서 손가락으로 왼쪽/오른쪽으로 밀면 다음/이전 메뉴
+(function(){
+  let sx = null, sy = null;
+  document.addEventListener('touchstart', e => {
+    if(fcDetail === null || !e.target.closest || !e.target.closest('#flashArea')){ sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if(sx === null || fcDetail === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const btns = document.querySelectorAll('#flashArea .fc-stepbar')[0];
+    if(!btns) return;
+    const b = btns.querySelectorAll('.fc-step')[dx < 0 ? 1 : 0];
+    if(b && !b.disabled) b.click();
+  }, {passive:true});
+})();
 function fcBackToList(){
   fcDetail = null;
   fcApplyFilter();
