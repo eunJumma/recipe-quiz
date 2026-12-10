@@ -2841,6 +2841,11 @@ function pickWrongs(answer, pool, sameKind){
   if(out.length < 3) out.push(...pickN(rest, 3 - out.length));
   return out;
 }
+// 퀴즈에서는 "가득 (250ml)"처럼 가득 뒤 괄호에 ml가 있으면 그냥 "가득"으로 표시
+function quizIng(x){
+  const y = normIng(x);
+  return [y[0], String(y[1]||'').replace(/^가득\s*\((약\s*)?[\d.,]+\s*ml\)$/i, '가득')];
+}
 function startQuiz(){
   quiz = []; qIdx = 0; bIdx = 0; qScore = 0; totalBlanks = 0;
   // 한 판에 나올 레시피(빈칸) 문제 개수 — 숫자만 바꾸면 됩니다
@@ -2849,13 +2854,13 @@ function startQuiz(){
   const count = Math.min(RECIPE_PER_ROUND, live.length);
   const targets = pickTargets(count);
   const allAmounts = [...new Set(
-    live.flatMap(r=>r.ing.map(normIng).filter(isQuizable).map(x=>x[1]))
+    live.flatMap(r=>r.ing.map(quizIng).filter(isQuizable).map(x=>x[1]))
   )].filter(Boolean);
   targets.forEach(ti=>{
     const r = recipes[ti];
-    const ing = r.ing.map(normIng);            // 이 메뉴의 정리된 재료 목록
+    const ing = r.ing.map(quizIng);            // 이 메뉴의 정리된 재료 목록
     const others = live.filter(o=>o!==r);
-    const otherNames = [...new Set(others.flatMap(o=>o.ing.map(normIng).filter(isQuizable).map(x=>x[0])))]
+    const otherNames = [...new Set(others.flatMap(o=>o.ing.map(quizIng).filter(isQuizable).map(x=>x[0])))]
       .filter(n=>!ing.some(x=>x[0]===n));
     const nameOk = otherNames.length >= 3;
 
