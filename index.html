@@ -2782,7 +2782,9 @@ const CONCEPT_QUIZ = [
 ];
 
 // 한 판에 나올 개념 문제 개수 — 안 나온 문제부터 돌아가며 출제 (다 나오면 처음부터 다시)
-const CONCEPT_PER_ROUND = 8;
+const CONCEPT_PER_ROUND = 10;
+// 한 판 전체 문제 수 (레시피 빈칸 문제 + 개념 문제)
+const QUIZ_PER_ROUND = 30;
 const CONCEPT_POOL_KEY = 'drinkConceptPool_v1';
 function pickConcepts(n){
   let pool = [];
@@ -2850,7 +2852,8 @@ function startQuiz(){
     return;
   }
   // 개념 문제를 섞어 넣기 (한 판에 CONCEPT_PER_ROUND개만 랜덤 출제)
-  pickConcepts(CONCEPT_PER_ROUND).forEach(cq=>{
+  // 레시피 문제가 모자라게 만들어졌어도 한 판이 QUIZ_PER_ROUND개가 되도록 개념 문제로 채움
+  pickConcepts(Math.max(CONCEPT_PER_ROUND, QUIZ_PER_ROUND - quiz.length)).forEach(cq=>{
     const item = {
       type: 'concept',
       title: cq.q,
