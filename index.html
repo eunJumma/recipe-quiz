@@ -2365,11 +2365,14 @@ function fcClearSearch(){
 // ───────── 퀴즈 ─────────
 let quiz = [], qIdx = 0, bIdx = 0, qScore = 0, totalBlanks = 0;
 // 시즌아웃이 아닌 메뉴들만 (퀴즈는 여기서만 출제)
-function liveRecipes(){ return recipes.filter(r=>!r.off); }
+// 퀴즈에 내지 않는 메뉴 (이름으로 지정)
+const QUIZ_EXCLUDE = ['리유저블컵/텀블러 제조'];
+function quizSkip(r){ return !!r.off || QUIZ_EXCLUDE.includes(r.name); }
+function liveRecipes(){ return recipes.filter(r=>!quizSkip(r)); }
 function initQuiz(){
   const area = document.getElementById('quizArea');
   const live = liveRecipes().length;
-  const offCnt = recipes.length - live;
+  const offCnt = recipes.filter(r=>r.off).length;
   if(live < 4){
     area.innerHTML = '<div class="empty">퀴즈를 만들려면 시즌아웃이 아닌 레시피가 <b>4개 이상</b> 필요해요.<br>레시피 탭에서 더 추가하거나 시즌아웃을 해제해주세요!</div>';
     return;
@@ -2409,7 +2412,7 @@ quizPool = loadQuizPool();
 function pickTargets(count){
   const picked = [];
   // 시즌아웃 메뉴는 아예 후보에서 제외
-  const liveIdx = recipes.map((_,i)=>i).filter(i=>!recipes[i].off);
+  const liveIdx = recipes.map((_,i)=>i).filter(i=>!quizSkip(recipes[i]));
   let guard = 0;
   while(picked.length < count && guard++ < 500){
     // 풀이 비면 전체 메뉴로 다시 채우기 (한 바퀴 완주)
@@ -2419,7 +2422,7 @@ function pickTargets(count){
       if(quizPool.length === 0) break;
     }
     const i = quizPool.pop();
-    if(i < recipes.length && !recipes[i].off && !picked.includes(i)) picked.push(i);
+    if(i < recipes.length && !quizSkip(recipes[i]) && !picked.includes(i)) picked.push(i);
   }
   saveQuizPool(); // 껐다 켜도 이어지게 저장
   return picked;
@@ -2772,11 +2775,6 @@ const CONCEPT_QUIZ = [
     q: "라임모히또에 넣는 애플민트는 어떤 잎?",
     answer: "꽃봉오리 (4개잎)",
     wrongs: ["줄기 잎 (2개잎)", "아무 잎이나", "잎 없이 줄기만"],
-  },
-  {
-    q: "텀블러에 직접 제조하는 예외 카테고리는?",
-    answer: "HOT음료군, 흑당음료류 전체",
-    wrongs: ["에이드, 주스 전체", "스무디&프라페 전체", "콜드브루, 차 전체"],
   },
   {
     q: "꿀팁옵션: 곡물라떼에 쓰는 액상은?",
