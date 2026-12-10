@@ -1931,6 +1931,15 @@ function renderCatRows(){
   fcSyncBackBtn();
 }
 // 메뉴 상세 화면일 때 '◀ 목록으로' 버튼을 카테고리 버튼 줄 맨 끝(오른쪽)에 붙임
+// 레시피 재료 한 줄 그리기 — 꿀팁옵션은 메뉴명을 줄마다 다른 색 + 굵게
+const TIP_COLORS = ['#B0592E','#2E9E3E','#1E88E5','#E91E63','#C08A00','#8E44AD','#00897B','#F4511E'];
+function ingLi(r, x, k){
+  if(r.cat === '꿀팁옵션'){
+    const col = TIP_COLORS[k % TIP_COLORS.length];
+    return `<li><b style="color:${col};font-weight:800">${esc(x[0])}</b> ${esc(x[1]||'')}</li>`;
+  }
+  return `<li>${esc((x[0]+' '+x[1]).trim())}</li>`;
+}
 function fcSyncBackBtn(){
   const row = document.getElementById('fcCatRow');
   if(!row) return;
@@ -1979,7 +1988,7 @@ function renderList(){
       </div>
       <div class="card-body">
         <ul class="ing-list">
-          ${r.ing.map(x=>`<li>${esc((x[0]+' '+x[1]).trim())}</li>`).join('')}
+          ${r.ing.map((x,k)=>ingLi(r,x,k)).join('')}
         </ul>
         ${r.steps ? `<div class="steps">${esc(r.steps)}</div>` : ''}
         <div class="card-actions">
@@ -2255,7 +2264,7 @@ function fcApplyFilter(){
       </div>
       <div class="card-body">
         <ul class="ing-list">
-          ${r.ing.map(x=>`<li>${esc((x[0]+' '+x[1]).trim())}</li>`).join('')}
+          ${r.ing.map((x,k)=>ingLi(r,x,k)).join('')}
         </ul>
         ${r.steps ? `<div class="steps">${esc(r.steps)}</div>` : ''}
       </div>
