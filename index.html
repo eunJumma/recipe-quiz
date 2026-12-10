@@ -2820,7 +2820,8 @@ function quizIng(x){
   return [y[0], String(y[1]||'')
     .replace(/가득\s*\([^)]*\)$/, '가득')
     .replace(/(\d(?:\.\d+)?부선?)\s*\([^)]*\)/g, '$1')
-    .replace(/^컵\s*밑선\s*\([\d.]+\s*g\)$/, '컵 밑선')];   // 죠리퐁 "컵 밑선 (7g)" → "컵 밑선"
+    .replace(/^컵\s*밑선\s*\([\d.]+\s*g\)$/, '컵 밑선')      // 죠리퐁 "컵 밑선 (7g)" → "컵 밑선"
+    .replace(/^(\d(?:\.\d+)?부)선까지$/, '$1')];               // "9부선 (약 375g)까지" → "9부"
 }
 function startQuiz(){
   quiz = []; qIdx = 0; bIdx = 0; qScore = 0; totalBlanks = 0;
@@ -2858,7 +2859,12 @@ function startQuiz(){
       if(mode==='amt'){
         answer = x[1];
         const u = amtUnit(answer);
-        wrongs = pickWrongs(answer, allAmounts, a => amtUnit(a) === u);
+        // "8부"처럼 숫자+부만 있는 정답이면 보기도 숫자+부만 (8부선까지 돌려주기 같은 건 제외)
+        const pureBu = /^\d+(\.\d+)?부$/;
+        const same = pureBu.test(answer) ? (a => pureBu.test(a)) : (a => amtUnit(a) === u);
+        // 숫자+부 정답에는 '8부선까지 돌려주기' 같은 부선 문장은 아예 보기로 쓰지 않음
+        const pool = pureBu.test(answer) ? allAmounts.filter(a => pureBu.test(a) || (amtUnit(a) !== '부' && !/부선/.test(a))) : allAmounts;
+        wrongs = pickWrongs(answer, pool, same);
       }else{
         answer = x[0];
         wrongs = pickWrongs(answer, otherNames, () => true);
