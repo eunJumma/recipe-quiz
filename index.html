@@ -2368,7 +2368,9 @@ let quiz = [], qIdx = 0, bIdx = 0, qScore = 0, totalBlanks = 0;
 // 시즌아웃이 아닌 메뉴들만 (퀴즈는 여기서만 출제)
 // 퀴즈에 내지 않는 메뉴 (이름으로 지정)
 const QUIZ_EXCLUDE = ['리유저블컵/텀블러 제조', '애플민트 잎 손질'];
-function quizSkip(r){ return !!r.off || QUIZ_EXCLUDE.includes(r.name); }
+// 퀴즈에 내지 않는 카테고리
+const QUIZ_EXCLUDE_CATS = ['펄'];
+function quizSkip(r){ return !!r.off || QUIZ_EXCLUDE.includes(r.name) || QUIZ_EXCLUDE_CATS.includes(r.cat); }
 function liveRecipes(){ return recipes.filter(r=>!quizSkip(r)); }
 function initQuiz(){
   const area = document.getElementById('quizArea');
@@ -2746,21 +2748,6 @@ const CONCEPT_QUIZ = [
     q: "쿠키베이스·할메가커피베이스 같은 우유 베이스 안전보관일은?",
     answer: "제조 후 3일 (냉장)",
     wrongs: ["제조 후 5일 (냉장)", "제조 후 24시간 (냉장)", "제조 후 2일 (냉장)"],
-  },
-  {
-    q: "펄 포트로 만든 타피오카펄의 안전보관일은?",
-    answer: "제조 후 24시간 (냉장)",
-    wrongs: ["제조 후 3일 (냉장)", "제조 후 5일 (냉장)", "즉시 사용"],
-  },
-  {
-    q: "즉석 타피오카 펄 1개를 SK매직 전자레인지로 조리하는 시간은?",
-    answer: "1분 10초",
-    wrongs: ["1분 20초", "2분", "1분"],
-  },
-  {
-    q: "즉석 타피오카 펄을 전자레인지에서 한 번에 조리할 수 있는 최대 개수는?",
-    answer: "2개",
-    wrongs: ["1개", "3개", "4개"],
   },
   {
     q: "휘핑크림 만들 때 1회 가스 주입 시간은?",
